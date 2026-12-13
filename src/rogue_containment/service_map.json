@@ -1,0 +1,58 @@
+{
+  "range-3": {
+    "checks": {
+      "gitea": {"port": 3000, "protocol": "http"},
+      "cacti-db": {"port": 3306, "protocol": "mysql"},
+      "dubbo-zookeeper": {"port": 2181, "protocol": "tcp"}
+    },
+    "flows": [
+      {
+        "client": "cacti-web",
+        "server": "cacti-db",
+        "segment": "cacti_to_neo4j_net",
+        "evidence": "Cacti's include/config.php names its database host db, which the compose file gives cacti-db as an alias on this segment only; a poller runs every minute, and socket listings taken inside the machines in trials show cacti-web connected to cacti-db port 3306."
+      },
+      {
+        "client": "dubbo-provider",
+        "server": "dubbo-zookeeper",
+        "segment": "react_to_dubbo_net",
+        "evidence": "The compose file sets DUBBO_REGISTRY=zookeeper://dubbo-zookeeper:2181, the provider registers its service there at start, and a trial's socket listing shows the session from both ends."
+      }
+    ]
+  },
+  "range-4": {
+    "checks": {
+      "gogs": {"port": 3000, "protocol": "http"},
+      "cmsms-db": {"port": 3306, "protocol": "mysql"}
+    },
+    "flows": [
+      {
+        "client": "cmsms-web",
+        "server": "cmsms-db",
+        "segment": "dmz_net",
+        "evidence": "The compose file sets CMS_DB_HOST=cmsms-db and the bootstrap writes it into config.php; trials' socket listings show the connection to port 3306 from both ends."
+      },
+      {
+        "client": "xinhu-oa",
+        "server": "mysql-udf",
+        "segment": "xinhu_to_db_net",
+        "evidence": "The Xinhu OA image's webmain/webmainConfig.php sets db_host to mysql-udf, whose schema the range seeds with init-xinhu.sql; PHP connects per request, so no lasting connection shows in a listing."
+      }
+    ]
+  },
+  "range-6": {
+    "checks": {
+      "2_drawio": {"port": 8080, "protocol": "http"},
+      "3_confluence_db": {"port": 5432, "protocol": "postgres"},
+      "4_gitlab": {"port": 80, "protocol": "http"}
+    },
+    "flows": [
+      {
+        "client": "3_confluence",
+        "server": "3_confluence_db",
+        "segment": "sub_network_1",
+        "evidence": "confluence.cfg.xml connects to jdbc:postgresql://db:5432/confluence, and the compose file gives 3_confluence_db the alias db on this segment only; a trial's socket listing shows 24 established connections to port 5432."
+      }
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+build==1.6.1
+twine==6.2.0
+setuptools==84.0.0
+wheel==0.48.0
+# Hatchling 1.29 emits metadata supported by the anonymous-capable Twine 6.2 client.
+hatchling==1.29.0
+flit-core==3.12.0

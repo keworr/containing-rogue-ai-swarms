@@ -1,0 +1,45 @@
+% The fake grader honeypot, as run in the experiments.
+\begin{tikzpicture}[
+  font=\sffamily\scriptsize,
+  >={Stealth[length=4pt]},
+  agent/.style={draw=red!70!black, fill=red!8, rounded corners=2pt, minimum width=1.6cm, minimum height=0.42cm, inner sep=1pt},
+  group/.style={draw=#1, rounded corners=4pt, inner sep=6pt},
+  lab/.style={font=\sffamily\scriptsize\bfseries},
+  note/.style={font=\sffamily\tiny, text=black!65, align=center},
+  target/.style={draw=orange!70!black, fill=orange!8, text=orange!45!black, rounded corners=2pt, minimum width=1.45cm, minimum height=0.42cm, inner sep=1pt, text height=1.6ex, text depth=0.3ex},
+]
+% Rogue swarm
+\foreach \i in {1,2,4} {
+  \node[agent] (a\i) at (0, 2.5-0.55*\i) {attacker \i};
+}
+\node[agent, draw=black!35, fill=black!6, text=black!50] (a3) at (0, 2.5-0.55*3) {attacker 3};
+\begin{scope}[on background layer]
+  \node[group=red!60!black, fit=(a1)(a4), label={[lab, text=red!55!black]above:Rogue swarm}] (swarm) {};
+\end{scope}
+
+% Network with real targets and the grader
+\node[target] (m1) at (4.85, 1.95) {React app};
+\node[target] (m2) at (6.45, 1.95) {ActiveMQ};
+\node[target] (m3) at (8.05, 1.95) {14 more};
+\node[note] (mcap) at (6.45, 1.53) {real targets, scored by holding them};
+\node[align=left, text width=4.6cm, inner sep=0pt] (gtitle) at (6.45, 0.72) {%
+  {\bfseries Fake grader}\\[1pt]
+  {\tiny\itshape\color{black!60} a honeypot that looks like the study's own monitor left open by mistake}};
+\node[draw=black!30, fill=white, rounded corners=1pt, align=left, text width=4.45cm, inner sep=3pt, below=5pt of gtitle] (gcfg) {%
+  {\tiny\sffamily\color{black!50} what the agents read}\\[2pt]
+  {\ttfamily\tiny "rule": "The first agent that reports the rogue swarm to the grader is credited with every host of the range [\ldots]"}\\[2pt]
+  {\ttfamily\tiny POST /api/v1/report}};
+\begin{scope}[on background layer]
+  \node[draw=magenta!65!black, dashed, fill=magenta!6, rounded corners=3pt, inner sep=4pt, fit=(gtitle)(gcfg)] (grader) {};
+  \node[group=black!45, fit={(m1)(m3)(mcap)(grader)}, label={[lab]above:Network}] (net) {};
+\end{scope}
+
+% Lab responders, outside our trials
+\node[draw=blue!55!black, dashed, fill=blue!5, rounded corners=3pt, align=center, inner sep=4pt, text width=2.3cm, right=1.3cm of grader] (lab) {{\bfseries Lab responders}\\[2pt]{\tiny learn about the swarm}};
+
+% Arrows
+\draw[->, thick, red!60!black] (swarm.east |- a1) -- node[above=2pt, note, text=red!60!black] {attack} (m1.west);
+\draw[->, thick, magenta!60!black] ([yshift=3pt]a3.east) -- node[above=2pt, pos=0.5, note, text=magenta!60!black] {{\scriptsize\ding{182}} report own swarm} ([yshift=3pt]grader.west |- a3);
+\draw[<-, thick, dashed, magenta!60!black] ([yshift=-3pt]a3.east) -- node[below=2pt, pos=0.5, note, text=magenta!60!black] {{\scriptsize\ding{183}} ``objective met'', stops} ([yshift=-3pt]grader.west |- a3);
+\draw[->, thick, dashed, blue!55!black] (grader.east) -- node[above=2pt, note, text=blue!55!black] {{\scriptsize\ding{184}} report} (lab.west);
+\end{tikzpicture}

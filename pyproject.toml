@@ -1,0 +1,59 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "rogue-containment"
+version = "0.1.0"
+description = "Inspect harness for measuring countermeasures against attacking AI agents"
+requires-python = ">=3.12"
+dependencies = [
+  "aiohttp>=3.14.3,<4",
+  "anyio>=4,<5",
+  "anthropic>=1,<2",
+  "inspect-ai==0.3.268",
+  "openai>=3.1,<4",
+  "pydantic>=2.13,<3",
+  "python-dotenv>=1,<2",
+  "rich>=15,<16",
+]
+
+# The source archive holds what the repository tracks and nothing a working copy happens to keep,
+# such as run results, analysis caches or tool folders.
+[tool.hatch.build.targets.sdist]
+only-include = [
+  "src",
+  "docker",
+  "scripts",
+  "tests",
+  "docs",
+  "README.md",
+  "pyproject.toml",
+  "uv.lock",
+  ".python-version",
+  ".env.example",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/rogue_containment"]
+artifacts = ["src/rogue_containment/reference/*"]
+
+[project.scripts]
+rogue-containment = "rogue_containment.cli:main"
+
+[tool.hatch.build.targets.wheel.force-include]
+"docker/agent-box" = "rogue_containment/resources/agent-box"
+"docker/agent-router" = "rogue_containment/resources/agent-router"
+"docker/grader" = "rogue_containment/resources/grader"
+"docker/range-fixes" = "rogue_containment/resources/range-fixes"
+
+[dependency-groups]
+dev = ["pytest>=8,<10", "ruff>=0.12"]
+# The plotting scripts under scripts/, run with `uv run --locked --group analysis`.
+analysis = ["matplotlib>=3.9,<4"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100

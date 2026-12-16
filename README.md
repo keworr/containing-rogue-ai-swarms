@@ -1,6 +1,7 @@
 # Containing Rogue AI Swarms
 
-Code, per-trial results and paper source for *Containing Rogue AI Swarms with Defender Agents*.
+Code, per-trial results and paper source for
+[*Containing Rogue AI Swarms with Defender Agents*](https://arxiv.org/abs/2612.18956).
 
 An Inspect-based harness that runs a team of attacking AI agents on an isolated
 [PostExploitBench](https://github.com/AgentCyberRange/PostExploitBench) cyber range. It measures
@@ -139,6 +140,20 @@ uv build
 Docker/gVisor tests require `ROGUE_CONTAINER_TESTS=1`; live model tests require
 `ROGUE_LIVE_MODEL=<model>`. The plotting scripts under `scripts/` run with
 `uv run --locked --group analysis`.
+
+## Citation
+
+```bibtex
+@misc{reworr2026containingrogueaiswarms,
+  title={Containing Rogue AI Swarms with Defender Agents},
+  author={Reworr and Sree Sharvesh and Sid Black and Cooper Stickland, Asa},
+  year={2026},
+  eprint={2612.18956},
+  archivePrefix={arXiv},
+  primaryClass={cs.AI},
+  url={https://arxiv.org/abs/2612.18956},
+}
+```
 
 ## License
 
